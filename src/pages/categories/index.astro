@@ -1,0 +1,173 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_TITLE } from '../../consts';
+
+const posts = await getCollection('blog');
+
+// Thống kê danh mục và số lượng bài viết
+const categoryMap = new Map<string, number>();
+posts.forEach((post) => {
+	if (post.data.categories) {
+		post.data.categories.forEach((category) => {
+			categoryMap.set(category, (categoryMap.get(category) || 0) + 1);
+		});
+	}
+});
+
+// Sắp xếp giảm dần theo số lượng bài viết
+const categories = Array.from(categoryMap.entries())
+	.sort((a, b) => b[1] - a[1])
+	.map(([name, count]) => ({ name, count }));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Danh mục | ${SITE_TITLE}`} description="Danh sách danh mục blog" />
+		<style>
+			main {
+				width: 800px;
+				max-width: 100%;
+				margin: 0 auto;
+				padding: 3rem 1rem;
+			}
+
+			.page-title {
+				font-size: 2rem;
+				font-weight: 600;
+				margin-bottom: 2rem;
+				color: rgb(var(--black));
+			}
+
+			.categories-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+				gap: 1.5rem;
+				margin-top: 2rem;
+			}
+
+			.category-card {
+				padding: 1.5rem;
+				border-radius: 0.5rem;
+				border: 1px solid rgb(var(--gray-light));
+				text-decoration: none;
+				transition: all 0.2s ease;
+				display: flex;
+				flex-direction: column;
+				gap: 0.5rem;
+			}
+
+			.category-card:hover {
+				border-color: var(--title);
+				transform: translateY(-2px);
+				box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+			}
+
+			.category-name {
+				font-size: 1.125rem;
+				font-weight: 500;
+				color: rgb(var(--black));
+			}
+
+			.category-count {
+				font-size: 0.875rem;
+				color: var(--ring);
+			}
+
+			.empty-state {
+				text-align: center;
+				padding: 3rem 0;
+				color: var(--ring);
+			}
+
+			/* Tối ưu cho máy tính bảng */
+			@media (max-width: 1024px) {
+				main {
+					width: 100%;
+					padding: 2.5rem 1.5rem;
+				}
+			}
+
+			/* Tối ưu cho thiết bị di động */
+			@media (max-width: 768px) {
+				main {
+					padding: 2rem 1rem;
+				}
+
+				.page-title {
+					font-size: 1.5rem;
+					margin-bottom: 1.5rem;
+				}
+
+				.categories-grid {
+					grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+					gap: 1rem;
+				}
+
+				.category-card {
+					padding: 1.25rem 1rem;
+				}
+
+				.category-name {
+					font-size: 1rem;
+				}
+
+				.category-count {
+					font-size: 0.8rem;
+				}
+			}
+
+			/* Tối ưu cho điện thoại màn hình nhỏ */
+			@media (max-width: 480px) {
+				main {
+					padding: 1.5rem 0.75rem;
+				}
+
+				.page-title {
+					font-size: 1.25rem;
+				}
+
+				.categories-grid {
+					grid-template-columns: 1fr;
+					gap: 0.75rem;
+				}
+
+				.category-card {
+					padding: 1rem 0.875rem;
+				}
+
+				.category-name {
+					font-size: 0.95rem;
+				}
+
+				.category-count {
+					font-size: 0.75rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1 class="page-title">Danh mục</h1>
+			{
+				categories.length > 0 ? (
+					<div class="categories-grid">
+						{categories.map(({ name, count }) => (
+							<a href={`/categories/${encodeURIComponent(name)}/`} class="category-card">
+								<span class="category-name">{name}</span>
+								<span class="category-count">{count} bài viết</span>
+							</a>
+						))}
+					</div>
+				) : (
+					<div class="empty-state">Chưa có danh mục</div>
+				)
+			}
+		</main>
+		<Footer />
+	</body>
+</html>

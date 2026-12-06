@@ -1,0 +1,67 @@
+﻿---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import TableOfContents from '../components/TableOfContents.vue';
+import ImageViewer from '../components/ImageViewer.vue';
+import MermaidZoomModal from '../components/MermaidZoomModal.vue';
+import 'katex/dist/katex.min.css';
+
+type Props = CollectionEntry<'blog'>['data'] & {
+	headings?: MarkdownHeading[];
+};
+
+const { title, description, pubDate, updatedDate, heroImage, headings = [] } = Astro.props;
+---
+
+<!doctype html>
+<html lang="vi">
+	<head>
+		<BaseHead title={title} description={description} />
+	</head>
+
+	<body class="bg-background text-foreground antialiased">
+		<Header />
+		<main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+			<article class="prose prose-neutral dark:prose-invert max-w-none">
+				<div class="mb-8 border-b pb-6">
+					{heroImage && (
+						<div class="mb-6 overflow-hidden rounded-xl">
+							<Image width={1020} height={510} src={heroImage} alt={title} class="w-full object-cover" />
+						</div>
+					)}
+					<div class="mb-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+						<FormattedDate date={pubDate} />
+						{updatedDate && (
+							<span class="italic">
+								(Cáº­p nháº­t: <FormattedDate date={updatedDate} />)
+							</span>
+						)}
+					</div>
+					<h1 class="mb-3 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+					{description && (
+						<p class="text-base text-muted-foreground">{description}</p>
+					)}
+				</div>
+
+				{headings.length > 0 && (
+					<aside class="mb-8">
+						<TableOfContents headings={headings} client:only="vue" />
+					</aside>
+				)}
+
+				<div class="article-content">
+					<slot />
+				</div>
+			</article>
+		</main>
+
+		<ImageViewer client:only="vue" />
+		<MermaidZoomModal client:only="vue" />
+		<Footer />
+	</body>
+</html>

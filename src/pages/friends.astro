@@ -1,0 +1,283 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Twikoo from '../components/Twikoo.astro';
+import { SITE_TITLE } from '../consts';
+
+const friends = [
+	{
+		name: 'Huangjunsen0406',
+		url: 'https://github.com/huangjunsen0406',
+		avatar: 'https://avatars.githubusercontent.com/u/66542771?v=4',
+		description: '',
+	},
+	{
+		name: 'Samanhappy',
+		url: 'https://github.com/samanhappy/mcphub',
+		avatar: 'https://avatars.githubusercontent.com/u/2755122?v=4',
+		description: '',
+	},
+	{
+		name: '78',
+		url: 'https://github.com/78/xiaozhi-esp32',
+		avatar: 'https://avatars.githubusercontent.com/u/4488133?v=4',
+		description: '',
+	},
+];
+---
+
+<!doctype html>
+<html lang="vi">
+	<head>
+		<BaseHead title={`Liên kết bạn bè - ${SITE_TITLE}`} description="Bạn bè của tôi" />
+		<style>
+			main {
+				width: 800px;
+				max-width: 100%;
+				margin: 0 auto;
+				padding: 3rem 1rem;
+			}
+
+			.page-title {
+				font-size: 2rem;
+				font-weight: 600;
+				margin-bottom: 1rem;
+				color: rgb(var(--black));
+			}
+
+			.page-intro {
+				font-size: 1rem;
+				color: var(--ring);
+				margin-bottom: 3rem;
+				line-height: 1.6;
+			}
+
+			.friends-list {
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 1.5rem;
+				list-style-type: none;
+				margin: 0;
+				padding: 0;
+			}
+
+			.friend-item {
+				display: flex;
+			}
+
+			.friend-link {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				text-align: center;
+				gap: 0.75rem;
+				text-decoration: none;
+				color: inherit;
+				transition: opacity 0.2s ease;
+				width: 100%;
+			}
+
+			.friend-link:hover {
+				opacity: 0.7;
+			}
+
+			.friend-avatar {
+				width: 64px;
+				height: 64px;
+				border-radius: 50%;
+				object-fit: cover;
+				flex-shrink: 0;
+			}
+
+			.friend-info {
+				width: 100%;
+			}
+
+			.friend-name {
+				font-size: 1rem;
+				font-weight: 500;
+				margin: 0 0 0.25rem 0;
+				color: rgb(var(--black));
+			}
+
+			.friend-description {
+				margin: 0;
+				font-size: 0.875rem;
+				color: var(--ring);
+				line-height: 1.5;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+			}
+
+			.apply-section {
+				margin-top: 3rem;
+				padding-top: 2rem;
+				border-top: 2px solid rgb(var(--gray-light));
+			}
+
+			.apply-title {
+				font-size: 1.25rem;
+				font-weight: 600;
+				margin-bottom: 1rem;
+				color: rgb(var(--black));
+			}
+
+			.apply-description {
+				font-size: 0.9rem;
+				color: var(--ring);
+				line-height: 1.8;
+				margin-bottom: 0.5rem;
+			}
+
+			.apply-format {
+				list-style-type: none;
+				margin: 1rem 0;
+				padding: 0;
+				font-size: 0.9rem;
+				color: var(--ring);
+				line-height: 1.8;
+			}
+
+			.apply-format li {
+				padding: 0.25rem 0;
+			}
+
+			/* Tối ưu cho máy tính bảng */
+			@media (max-width: 1024px) {
+				main {
+					width: 100%;
+					padding: 2.5rem 1.5rem;
+				}
+
+				.friends-list {
+					grid-template-columns: repeat(3, 1fr);
+				}
+			}
+
+			/* Tối ưu cho thiết bị di động */
+			@media (max-width: 768px) {
+				main {
+					padding: 2rem 1rem;
+				}
+
+				.page-title {
+					font-size: 1.5rem;
+				}
+
+				.page-intro {
+					font-size: 0.95rem;
+					margin-bottom: 2rem;
+				}
+
+				.friends-list {
+					grid-template-columns: repeat(2, 1fr);
+					gap: 1rem;
+				}
+
+				.friend-avatar {
+					width: 56px;
+					height: 56px;
+				}
+
+				.friend-name {
+					font-size: 0.9rem;
+				}
+
+				.friend-description {
+					font-size: 0.8rem;
+				}
+
+				.apply-title {
+					font-size: 1.1rem;
+				}
+
+				.apply-description,
+				.apply-format {
+					font-size: 0.85rem;
+				}
+			}
+
+			/* Tối ưu cho điện thoại màn hình nhỏ */
+			@media (max-width: 480px) {
+				main {
+					padding: 1.5rem 0.75rem;
+				}
+
+				.page-title {
+					font-size: 1.25rem;
+				}
+
+				.friends-list {
+					grid-template-columns: 1fr;
+					gap: 0.875rem;
+				}
+
+				.friend-avatar {
+					width: 52px;
+					height: 52px;
+				}
+
+				.friend-name {
+					font-size: 0.875rem;
+				}
+
+				.friend-description {
+					font-size: 0.75rem;
+				}
+
+				.apply-title {
+					font-size: 1rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1 class="page-title">Liên kết bạn bè</h1>
+			<p class="page-intro">Dưới đây là những người bạn của tôi, chào mừng mọi người giao lưu học hỏi!</p>
+
+			<ul class="friends-list">
+				{friends.map((friend) => (
+					<li class="friend-item">
+						<a href={friend.url} target="_blank" rel="noopener noreferrer" class="friend-link">
+							<img
+								src={
+									friend.avatar ||
+									`https://api.dicebear.com/6.x/identicon/svg?seed=${encodeURIComponent(
+										friend.name || friend.url || Math.random().toString(36).slice(2)
+									)}&size=64`
+								}
+								alt={friend.name}
+								class="friend-avatar"
+								loading="lazy"
+							/>
+							<div class="friend-info">
+								<h3 class="friend-name">{friend.name}</h3>
+								<p class="friend-description">{friend.description}</p>
+							</div>
+						</a>
+					</li>
+				))}
+			</ul>
+
+			<section class="apply-section">
+				<h2 class="apply-title">Đăng ký liên kết bạn bè</h2>
+				<p class="apply-description">Chào mừng trao đổi liên kết, vui lòng để lại bình luận bên dưới hoặc liên hệ qua email, định dạng như sau:</p>
+				<ul class="apply-format">
+					<li>• Tên: Tên website của bạn</li>
+					<li>• Đường link: Địa chỉ website của bạn</li>
+					<li>• Avatar: Liên kết avatar của bạn</li>
+					<li>• Mô tả: Giới thiệu một câu</li>
+				</ul>
+			</section>
+			<div class="w-full h-[50px]"></div>
+			<Twikoo />
+		</main>
+		<Footer />
+	</body>
+</html>

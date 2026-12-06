@@ -1,0 +1,376 @@
+---
+import { SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+import HeaderLink from './HeaderLink.astro';
+import ThemeToggle from './ThemeToggle.vue';
+import Search from './Search.vue';
+
+const posts = await getCollection('blog');
+const searchData = posts.map((post) => ({
+	id: post.id,
+	data: {
+		title: post.data.title,
+		description: post.data.description,
+		pubDate: post.data.pubDate,
+		tags: post.data.tags || [],
+		categories: post.data.categories || [],
+	},
+}));
+---
+
+<!-- Lớp phủ -->
+<div class="menu-overlay"></div>
+
+<header class="m-0 px-4 bg-white dark:bg-gray-900 shadow-[0_2px_8px_rgba(0,0,0,0.05)] transition-colors">
+	<nav class="flex items-center justify-between">
+		<h2 class="m-0! text-base! site-title">
+			<a href="/" class="no-underline">{SITE_TITLE}</a>
+		</h2>
+		
+		<!-- Nút menu hamburger -->
+		<button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
+			<span></span>
+			<span></span>
+			<span></span>
+		</button>
+
+		<!-- Menu điều hướng -->
+		<div class="nav-menu">
+			<div class="nav-links">
+				<HeaderLink href="/">Trang chủ</HeaderLink>
+				<HeaderLink href="/blog">Blog</HeaderLink>
+				<HeaderLink href="/categories">Danh mục</HeaderLink>
+				<HeaderLink href="/tags">Thẻ</HeaderLink>
+				<HeaderLink href="/archive">Lưu trữ</HeaderLink>
+				<HeaderLink href="/projects">Dự án</HeaderLink>
+				<HeaderLink href="/friends">Liên kết bạn bè</HeaderLink>
+				<HeaderLink href="/about">Giới thiệu</HeaderLink>
+			</div>
+			<div class="nav-actions">
+				<Search client:load posts={searchData} />
+				<!-- RSS liên kết -->
+				<a href="/rss.xml" class="rss-link" title="Đăng ký RSS" aria-label="RSS feed" rel="noopener noreferrer">
+					<svg viewBox="0 0 24 24" class="rss-icon" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+						<path d="M6.18 17.82a2.18 2.18 0 1 0 0 4.36 2.18 2.18 0 0 0 0-4.36z" />
+						<path d="M4 6v3.49c7.18 0 12.51 5.33 12.51 12.51H20C20 12.48 11.52 4 4 4z" opacity="0.9" />
+						<path d="M4 11v3.49c4.8 0 8.69 3.9 8.69 8.69H16C16 16.64 11.36 12 4 12z" />
+					</svg>
+				</a>
+				<ThemeToggle class="px-[0.5em]" client:load />
+			</div>
+		</div>
+	</nav>
+</header>
+
+<script>
+	const hamburger = document.querySelector('.hamburger');
+	const navMenu = document.querySelector('.nav-menu');
+	const menuOverlay = document.querySelector('.menu-overlay');
+	const header = document.querySelector('header');
+	
+	const toggleMenu = (isOpen: boolean) => {
+		hamburger?.classList.toggle('active', isOpen);
+		navMenu?.classList.toggle('active', isOpen);
+		menuOverlay?.classList.toggle('active', isOpen);
+		header?.classList.toggle('menu-active', isOpen);
+		document.body.classList.toggle('menu-open', isOpen);
+		hamburger?.setAttribute('aria-expanded', String(isOpen));
+	};
+
+	hamburger?.addEventListener('click', () => {
+		const isExpanded = hamburger.getAttribute('aria-expanded') === 'true';
+		toggleMenu(!isExpanded);
+	});
+
+	// Nhấn vào lớp phủ để đóng menu
+	menuOverlay?.addEventListener('click', () => {
+		toggleMenu(false);
+	});
+
+	// Nhấn vào liên kết điều hướng để đóng menu (bao gồm các liên kết trong nav-links và nav-actions)
+	document.querySelectorAll('.nav-links a, .nav-actions a').forEach(link => {
+		link.addEventListener('click', () => {
+			toggleMenu(false);
+		});
+	});
+</script>
+
+<style>
+	header {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		width: 100%;
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		transition: background-color 0.3s ease;
+	}
+
+	header.menu-active {
+		background-color: rgba(0, 0, 0, 0.5) !important;
+	}
+
+	nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		position: relative;
+	}
+
+	.nav-menu {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.nav-links {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.nav-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	/* Kiểu biểu tượng RSS */
+	.rss-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 8px;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.rss-link:hover {
+		background: rgba(0,0,0,0.04);
+	}
+
+	.rss-icon {
+		width: 20px;
+		height: 20px;
+	}
+
+	nav a {
+		padding: 1em 0.5em;
+		color: var(--black);
+		text-decoration: none;
+		font-weight: normal;
+	}
+	
+	nav a.active {
+		text-decoration: none;
+		color: var(--title);
+	}
+
+	/* Nút menu hamburger */
+	.hamburger {
+		display: none;
+		flex-direction: column;
+		justify-content: space-between;
+		width: 30px;
+		height: 24px;
+		background: transparent;
+		border: none;
+		cursor: pointer;
+		padding: 0;
+		z-index: 101;
+	}
+
+	.hamburger span {
+		width: 100%;
+		height: 3px;
+		background-color: rgb(var(--gray));
+		transition: all 0.3s ease;
+		border-radius: 2px;
+	}
+
+	.dark .hamburger span {
+		background-color: rgb(var(--gray-light));
+	}
+
+	.hamburger.active span:nth-child(1) {
+		transform: translateY(10.5px) rotate(45deg);
+	}
+
+	.hamburger.active span:nth-child(2) {
+		opacity: 0;
+	}
+
+	.hamburger.active span:nth-child(3) {
+		transform: translateY(-10.5px) rotate(-45deg);
+	}
+
+	/* Lớp phủ */
+	.menu-overlay {
+		display: none;
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.5);
+		z-index: 99;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+
+	.menu-overlay.active {
+		display: block;
+		opacity: 1;
+	}
+
+	/* Ngăn chặn cuộn trang */
+	:global(body.menu-open) {
+		overflow: hidden;
+		position: fixed;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Tối ưu cho máy tính bảng */
+	@media (max-width: 1024px) {
+		.nav-links {
+			gap: 0.3rem;
+		}
+		nav a {
+			padding: 1em 0.4em;
+			font-size: 0.9rem;
+		}
+	}
+
+	/* Tối ưu cho thiết bị di động */
+	@media (max-width: 768px) {
+		header {
+			padding: 0 1rem;
+			min-height: 60px;
+		}
+
+		nav {
+			min-height: 60px;
+		}
+
+		.hamburger {
+			display: flex;
+		}
+
+		.hamburger span {
+			background-color: #e2e8f0;
+		}
+
+		.dark .hamburger span {
+			background-color: #cbd5e0;
+		}
+
+		.hamburger.active span {
+			background-color: #fff;
+		}
+
+		.nav-menu {
+			position: fixed;
+			top: 0;
+			right: -100%;
+			width: 280px;
+			height: 100vh;
+			background: #2d3748;
+			flex-direction: column;
+			align-items: flex-start;
+			padding: 5rem 2rem 2rem;
+			gap: 2rem;
+			transition: right 0.3s ease;
+			box-shadow: -2px 0 10px rgba(0, 0, 0, 0.3);
+			overflow-y: auto;
+			-webkit-overflow-scrolling: touch;
+			overscroll-behavior: contain;
+			z-index: 100;
+		}
+
+		.dark .nav-menu {
+			background: #1a202c;
+		}
+
+		.nav-menu.active {
+			right: 0;
+		}
+
+		.nav-links {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0;
+			width: 100%;
+		}
+
+		.nav-links a {
+			width: 100%;
+			padding: 0.8rem 0;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+			color: #fff;
+		}
+
+		.nav-links a:hover,
+		.nav-links a.active {
+			color: #6b7fff;
+		}
+
+		.nav-actions {
+			flex-direction: row;
+			align-items: center;
+			justify-content: center;
+			gap: 2rem;
+			width: 100%;
+			padding-top: 1.5rem;
+			margin-top: 1rem;
+		}
+
+		/* Kiểu nút tìm kiếm và chuyển đổi chủ đề trên di động */
+		.nav-actions :global(button),
+		.nav-actions :global(.search-button) {
+			color: #fff !important;
+			background: transparent !important;
+		}
+
+		.nav-actions :global(svg) {
+			width: 28px !important;
+			height: 28px !important;
+			color: #e2e8f0 !important;
+		}
+
+		.nav-actions :global(button:hover svg),
+		.nav-actions :global(.search-button:hover svg) {
+			color: #6b7fff !important;
+		}
+
+		.site-title {
+			font-size: 1rem !important;
+		}
+
+		.site-title a {
+			padding: 0;
+		}
+	}
+
+	@media (max-width: 480px) {
+		header {
+			padding: 0 0.75rem;
+			min-height: 56px;
+		}
+
+		nav {
+			min-height: 56px;
+		}
+
+		.nav-menu {
+			width: 250px;
+			padding: 4.5rem 1.5rem 1.5rem;
+		}
+
+		.site-title {
+			font-size: 0.9rem !important;
+		}
+	}
+</style>

@@ -1,0 +1,147 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="vi">
+	<head>
+		<BaseHead title={`Về tôi - ${SITE_TITLE}`} description="Tiểu sử và kinh nghiệm cá nhân" />
+		<style>
+			main {
+				width: 800px;
+				max-width: 100%;
+				margin: 0 auto;
+				padding: 3rem 1rem;
+			}
+
+			h1 {
+				font-size: 2rem;
+				font-weight: 600;
+				margin-bottom: 2rem;
+				color: rgb(var(--black));
+			}
+
+			h2 {
+				font-size: 1.5rem;
+				font-weight: 600;
+				margin-top: 2.5rem;
+				margin-bottom: 1rem;
+				color: rgb(var(--black));
+				border-bottom: 2px solid rgb(var(--gray-light));
+				padding-bottom: 0.5rem;
+			}
+
+			h3 {
+				font-size: 1.25rem;
+				font-weight: 600;
+				margin-top: 1.5rem;
+				margin-bottom: 0.5rem;
+				color: rgb(var(--black));
+			}
+
+			p {
+				font-size: 1rem;
+				line-height: 1.8;
+				margin-bottom: 1rem;
+				color: rgb(var(--gray-dark));
+			}
+
+			em {
+				color: var(--ring);
+			}
+
+			ul {
+				margin-left: 1.5rem;
+				margin-bottom: 1rem;
+			}
+
+			li {
+				margin-bottom: 0.5rem;
+				line-height: 1.6;
+				color: rgb(var(--gray-dark));
+			}
+
+			ul ul {
+				margin-top: 0.5rem;
+				margin-bottom: 0.5rem;
+			}
+
+			@media (max-width: 720px) {
+				main {
+					padding: 2rem 1rem;
+					width: 100%;
+				}
+
+				h1 {
+					font-size: 1.5rem;
+				}
+
+				h2 {
+					font-size: 1.25rem;
+					margin-top: 2rem;
+				}
+
+				h3 {
+					font-size: 1.125rem;
+					margin-top: 1.25rem;
+				}
+
+				p, li {
+					font-size: 0.95rem;
+				}
+
+				ul {
+					margin-left: 1.25rem;
+				}
+			}
+
+			@media (max-width: 480px) {
+				main {
+					padding: 1.5rem 0.75rem;
+				}
+
+				h1 {
+					font-size: 1.25rem;
+					margin-bottom: 1.5rem;
+				}
+
+				h2 {
+					font-size: 1.1rem;
+				}
+
+				h3 {
+					font-size: 1rem;
+				}
+
+				ul {
+					margin-left: 1rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>Về tôi</h1>
+
+			<h2>Kinh nghiệm làm việc</h2>
+
+			<h3>Công ty Diesel Sông Công - DISOCO</h3>
+			<p><em>2026-12 - hiện tại</em></p>
+
+			<h3>Phòng quản lý chất lượng -  phó phòng</h3>
+
+			<h2>Đã từng</h2>
+			<ul>
+				<li>ESP 32 xiaozhi AI</li>
+                <li>Tham gia việt hóa các Repo trên GitHub</li>
+				<li>Tham gia về lắp đặt và điều chỉnh IoT (ứng dụng thông minh)</li>
+			</ul>
+
+		</main>
+		<Footer />
+	</body>
+</html>                                                                           

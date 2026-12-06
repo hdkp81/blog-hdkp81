@@ -1,0 +1,218 @@
+---
+const TWIKOO_URL = "https://twikoo.junsen.online"; // Địa chỉ thử nghiệm tạm thời
+const LANG = "vi"; // Twikoo 1.6.44 chưa có tiếng Việt, giao diện được Việt hóa bằng bảng dịch bên dưới
+---
+
+<div id="tcomment" class="mt-8"></div>
+
+<script is:inline define:vars={{ TWIKOO_URL, LANG }}>
+  (() => {
+    const SCRIPT_SRCS = [
+      "https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.min.js",
+      "https://unpkg.com/twikoo@1.6.44/dist/twikoo.min.js", // CDN dự phòng
+    ];
+
+    /* ---------- Bảng dịch Trung -> Việt ---------- */
+    const DICT = {
+      "昵称": "Tên",
+      "邮箱": "Email",
+      "网址": "Website",
+      "必填": "Bắt buộc",
+      "选填": "Tùy chọn",
+      "预览": "Xem trước",
+      "发送": "Gửi",
+      "发送中": "Đang gửi",
+      "发送中...": "Đang gửi...",
+      "取消": "Hủy",
+      "展开": "Xem thêm",
+      "收起": "Thu gọn",
+      "置顶": "Đã ghim",
+      "博主": "Quản trị viên",
+      "审核中": "Đang chờ duyệt",
+      "回复": "Trả lời",
+      "还没有评论": "Chưa có bình luận",
+      "暂无评论": "Chưa có bình luận",
+      "加载更多": "Tải thêm",
+      "刚刚": "Vừa xong",
+      // Twikoo tách số và chữ thành hai node riêng, nên cần dịch phần chữ đứng một mình
+      "条评论": "bình luận",
+      "秒前": " giây trước",
+      "分钟前": " phút trước",
+      "小时前": " giờ trước",
+      "天前": " ngày trước",
+      "点赞": "Thích",
+      "刷新": "Làm mới",
+      "设置": "Cài đặt",
+      "登录": "Đăng nhập",
+      "退出": "Đăng xuất",
+      "管理": "Quản lý",
+    };
+    const UNITS = { "秒": "giây", "分钟": "phút", "小时": "giờ", "天": "ngày" };
+
+    // Dịch theo cụm từ (dùng cho bảng quản trị và các câu dài). Cụm dài được ưu tiên trước.
+    const PHRASES = [
+      ["Twikoo 评论管理", "Quản lý bình luận Twikoo"],
+      ["评论管理", "Quản lý bình luận"],
+      ["配置管理", "Quản lý cấu hình"],
+      ["确认密码", "Xác nhận mật khẩu"],
+      ["新密码", "Mật khẩu mới"],
+      ["旧密码", "Mật khẩu cũ"],
+      ["修改密码", "Đổi mật khẩu"],
+      ["设置密码", "Đặt mật khẩu"],
+      ["首次使用", "Lần đầu sử dụng"],
+      ["请输入", "Vui lòng nhập"],
+      ["请选择", "Vui lòng chọn"],
+      ["密码错误", "Sai mật khẩu"],
+      ["密码", "Mật khẩu"],
+      ["登录", "Đăng nhập"],
+      ["退出登录", "Đăng xuất"],
+      ["全部", "Tất cả"],
+      ["已审核", "Đã duyệt"],
+      ["待审核", "Chờ duyệt"],
+      ["垃圾评论", "Bình luận rác"],
+      ["搜索", "Tìm kiếm"],
+      ["保存", "Lưu"],
+      ["删除", "Xóa"],
+      ["编辑", "Chỉnh sửa"],
+      ["确定", "Xác nhận"],
+      ["关闭", "Đóng"],
+      ["导入", "Nhập dữ liệu"],
+      ["导出", "Xuất dữ liệu"],
+      ["配置", "Cấu hình"],
+      ["设置", "Cài đặt"],
+      ["评论", "Bình luận"],
+      ["成功", "thành công"],
+      ["失败", "thất bại"],
+    ].sort((a, b) => b[0].length - a[0].length);
+    const HAS_CJK = /[\u4e00-\u9fff]/;
+
+    const translateText = (s) => {
+      const t = s.trim();
+      if (!t) return s;
+      if (DICT[t]) return s.replace(t, DICT[t]);
+
+      let m = t.match(/^(\d+)\s*条评论$/);
+      if (m) return s.replace(t, `${m[1]} bình luận`);
+
+      m = t.match(/^(\d+)\s*(秒|分钟|小时|天)前$/);
+      if (m) return s.replace(t, `${m[1]} ${UNITS[m[2]]} trước`);
+
+      // Dịch theo cụm từ nếu vẫn còn chữ Trung
+      if (HAS_CJK.test(s)) {
+        let out = s;
+        for (const [zh, vi] of PHRASES) out = out.split(zh).join(vi);
+        return out;
+      }
+
+      return s;
+    };
+
+    const translateAll = (root) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        // Không đụng vào nội dung bình luận của khách
+        if (node.parentElement && node.parentElement.closest(".tk-content")) continue;
+        const v = translateText(node.nodeValue);
+        if (v !== node.nodeValue) node.nodeValue = v;
+      }
+      root.querySelectorAll("[placeholder],[title],[aria-label]").forEach((el) => {
+        ["placeholder", "title", "aria-label"].forEach((attr) => {
+          const val = el.getAttribute(attr);
+          if (!val) return;
+          const v = translateText(val);
+          if (v !== val) el.setAttribute(attr, v);
+        });
+      });
+    };
+
+    // Twikoo có thể thay thế phần tử gốc khi render, nên luôn tìm lại vùng comment
+    const runTranslate = () => {
+      document.querySelectorAll("#tcomment, .twikoo").forEach(translateAll);
+    };
+
+    const startTranslate = () => {
+      // Ngắt observer của lần trước (khi chuyển trang Astro)
+      if (window.__twikooViObserver) window.__twikooViObserver.disconnect();
+
+      let queued = false;
+      const observer = new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          runTranslate();
+        });
+      });
+      // Theo dõi cả body để không bị mất dấu khi Twikoo vẽ lại giao diện
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      window.__twikooViObserver = observer;
+      runTranslate();
+      // Chạy thêm vài lần phòng khi Twikoo render muộn
+      [300, 1000, 3000].forEach((ms) => setTimeout(runTranslate, ms));
+    };
+
+    /* ---------- Tải script Twikoo (chỉ một lần) ---------- */
+    const loadScript = (src) =>
+      new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.crossOrigin = "anonymous";
+        s.onload = resolve;
+        s.onerror = () => {
+          s.remove();
+          reject(new Error("Không tải được: " + src));
+        };
+        document.head.appendChild(s);
+      });
+
+    const ensureTwikoo = () => {
+      if (window.twikoo) return Promise.resolve();
+      if (!window.__twikooLoading) {
+        window.__twikooLoading = SCRIPT_SRCS.reduce(
+          (p, src) => p.catch(() => loadScript(src)),
+          Promise.reject()
+        ).catch((err) => {
+          window.__twikooLoading = null; // cho phép thử lại lần sau
+          throw err;
+        });
+      }
+      return window.__twikooLoading;
+    };
+
+    /* ---------- Khởi tạo ---------- */
+    const initTwikoo = async () => {
+      const el = document.querySelector("#tcomment");
+      if (!el || el.dataset.twikooInit === "1") return; // tránh init trùng
+      el.dataset.twikooInit = "1";
+
+      try {
+        await ensureTwikoo();
+        console.log("[twikoo-vi] v2: bộ dịch tiếng Việt đã chạy");
+        startTranslate();
+        await twikoo.init({
+          envId: TWIKOO_URL,
+          el: "#tcomment",
+          lang: LANG,
+          // path: window.location.pathname,
+        });
+      } catch (err) {
+        el.dataset.twikooInit = "0";
+        console.error("Twikoo khởi tạo thất bại:", err);
+      }
+    };
+
+    // Chỉ gắn listener một lần dù script bị chạy lại khi chuyển trang
+    if (!window.__twikooViBound) {
+      window.__twikooViBound = true;
+      document.addEventListener("astro:page-load", () => initTwikoo());
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => initTwikoo(), { once: true });
+    } else {
+      initTwikoo();
+    }
+  })();
+</script>
