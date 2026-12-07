@@ -1,5 +1,4 @@
 ---
-//const TWIKOO_URL = "https://twikoo.junsen.online"; // Địa chỉ thử nghiệm tạm thời
 const TWIKOO_URL = "https://twikoo.hdkp.io.vn";
 const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên dưới
 ---
@@ -8,12 +7,13 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
 
 <script is:inline define:vars={{ TWIKOO_URL, LANG }}>
   (() => {
+    // Khớp với bản backend 2.0.20 trên TX3 để không hiện cảnh báo lệch phiên bản
     const SCRIPT_SRCS = [
-      "https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.min.js",
-      "https://unpkg.com/twikoo@1.6.44/dist/twikoo.min.js", // CDN dự phòng
+      "https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.min.js",
+      "https://unpkg.com/twikoo@2.0.20/dist/twikoo.min.js",
     ];
 
-    /* ---------- Bảng dịch Trung -> Việt ---------- */
+    /* ---------- Bảng dịch từ đơn Trung -> Việt ---------- */
     const DICT = {
       "昵称": "Tên",
       "邮箱": "Email",
@@ -27,15 +27,18 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       "取消": "Hủy",
       "展开": "Xem thêm",
       "收起": "Thu gọn",
-      "置顶": "Đã ghim",
+      "置顶": "Ghim",
+      "已置顶": "Đã ghim",
+      "取消置顶": "Bỏ ghim",
       "博主": "Quản trị viên",
       "审核中": "Đang chờ duyệt",
+      "通过": "Duyệt",
+      "设为垃圾": "Đánh dấu rác",
       "回复": "Trả lời",
       "还没有评论": "Chưa có bình luận",
       "暂无评论": "Chưa có bình luận",
       "加载更多": "Tải thêm",
       "刚刚": "Vừa xong",
-      // Twikoo tách số và chữ thành hai node riêng, nên cần dịch phần chữ đứng một mình
       "条评论": "bình luận",
       "秒前": " giây trước",
       "分钟前": " phút trước",
@@ -47,19 +50,45 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       "登录": "Đăng nhập",
       "退出": "Đăng xuất",
       "管理": "Quản lý",
+      "重置": "Đặt lại",
+      "上传": "Tải lên",
+      "下载": "Tải xuống",
+      "查看": "Xem",
+      "隐藏": "Ẩn",
     };
+
     const UNITS = { "秒": "giây", "分钟": "phút", "小时": "giờ", "天": "ngày" };
 
-    // Dịch theo cụm từ (dùng cho bảng quản trị và các câu dài). Cụm dài được ưu tiên trước.
+    /* ---------- Bảng dịch cụm từ & Bảng quản trị (Ưu tiên cụm dài trước) ---------- */
     const PHRASES = [
+      // Tiêu đề & Cảnh báo phiên bản (trong ảnh)
+      ["Twikoo 管理面板", "Bảng quản trị Twikoo"],
       ["Twikoo 评论管理", "Quản lý bình luận Twikoo"],
+      ["管理面板", "Bảng quản trị"],
+      ["前端版本", "Phiên bản Frontend"],
+      ["云函数版本", "Phiên bản Backend"],
+      ["请参考", "Vui lòng tham khảo"],
+      ["版本更新", "Cập nhật phiên bản"],
+      ["进行升级", "để nâng cấp"],
+
+      // Placeholder ô tìm kiếm (trong ảnh)
+      ["评论正文", "Nội dung bình luận"],
+      ["文章地址", "Đường dẫn bài viết"],
+      ["昵称", "Tên"],
+      ["邮箱", "Email"],
+      ["网址", "Website"],
+
+      // Các Tab chính & Thao tác quản trị
       ["评论管理", "Quản lý bình luận"],
       ["配置管理", "Quản lý cấu hình"],
+      ["导入数据", "Nhập dữ liệu"],
+      ["导出数据", "Xuất dữ liệu"],
       ["确认密码", "Xác nhận mật khẩu"],
       ["新密码", "Mật khẩu mới"],
       ["旧密码", "Mật khẩu cũ"],
       ["修改密码", "Đổi mật khẩu"],
       ["设置密码", "Đặt mật khẩu"],
+      ["忘记密码", "Quên mật khẩu"],
       ["首次使用", "Lần đầu sử dụng"],
       ["请输入", "Vui lòng nhập"],
       ["请选择", "Vui lòng chọn"],
@@ -67,6 +96,8 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       ["密码", "Mật khẩu"],
       ["登录", "Đăng nhập"],
       ["退出登录", "Đăng xuất"],
+
+      // Bộ lọc & Trạng thái
       ["全部", "Tất cả"],
       ["已审核", "Đã duyệt"],
       ["待审核", "Chờ duyệt"],
@@ -74,6 +105,7 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       ["搜索", "Tìm kiếm"],
       ["保存", "Lưu"],
       ["删除", "Xóa"],
+      ["确认删除", "Xác nhận xóa"],
       ["编辑", "Chỉnh sửa"],
       ["确定", "Xác nhận"],
       ["关闭", "Đóng"],
@@ -84,7 +116,26 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       ["评论", "Bình luận"],
       ["成功", "thành công"],
       ["失败", "thất bại"],
+
+      // Các mục phổ biến trong tab Cấu hình (Config) & Nhập/Xuất
+      ["基本配置", "Cấu hình cơ bản"],
+      ["邮件通知", "Thông báo qua Email"],
+      ["即时通知", "Thông báo tức thì"],
+      ["垃圾评论检测", "Chống bình luận rác"],
+      ["评论限制", "Giới hạn bình luận"],
+      ["网站名称", "Tên trang web"],
+      ["网站地址", "Địa chỉ trang web"],
+      ["博主邮箱", "Email quản trị viên"],
+      ["博主昵称", "Tên quản trị viên"],
+      ["默认头像", "Ảnh đại diện mặc định"],
+      ["每页评论数", "Số bình luận mỗi trang"],
+      ["评论字数限制", "Giới hạn số ký tự"],
+      ["是否开启", "Bật tính năng"],
+      ["选择文件", "Chọn tệp"],
+      ["开始导入", "Bắt đầu nhập"],
+      ["导出全部评论", "Xuất toàn bộ bình luận"],
     ].sort((a, b) => b[0].length - a[0].length);
+
     const HAS_CJK = /[\u4e00-\u9fff]/;
 
     const translateText = (s) => {
@@ -98,10 +149,11 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       m = t.match(/^(\d+)\s*(秒|分钟|小时|天)前$/);
       if (m) return s.replace(t, `${m[1]} ${UNITS[m[2]]} trước`);
 
-      // Dịch theo cụm từ nếu vẫn còn chữ Trung
       if (HAS_CJK.test(s)) {
         let out = s;
-        for (const [zh, vi] of PHRASES) out = out.split(zh).join(vi);
+        for (const [zh, vi] of PHRASES) {
+          out = out.split(zh).join(vi);
+        }
         return out;
       }
 
@@ -112,7 +164,6 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
-        // Không đụng vào nội dung bình luận của khách
         if (node.parentElement && node.parentElement.closest(".tk-content")) continue;
         const v = translateText(node.nodeValue);
         if (v !== node.nodeValue) node.nodeValue = v;
@@ -127,13 +178,11 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       });
     };
 
-    // Twikoo có thể thay thế phần tử gốc khi render, nên luôn tìm lại vùng comment
     const runTranslate = () => {
       document.querySelectorAll("#tcomment, .twikoo").forEach(translateAll);
     };
 
     const startTranslate = () => {
-      // Ngắt observer của lần trước (khi chuyển trang Astro)
       if (window.__twikooViObserver) window.__twikooViObserver.disconnect();
 
       let queued = false;
@@ -145,11 +194,9 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
           runTranslate();
         });
       });
-      // Theo dõi cả body để không bị mất dấu khi Twikoo vẽ lại giao diện
       observer.observe(document.body, { childList: true, subtree: true, characterData: true });
       window.__twikooViObserver = observer;
       runTranslate();
-      // Chạy thêm vài lần phòng khi Twikoo render muộn
       [300, 1000, 3000].forEach((ms) => setTimeout(runTranslate, ms));
     };
 
@@ -175,7 +222,7 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
           (p, src) => p.catch(() => loadScript(src)),
           Promise.reject()
         ).catch((err) => {
-          window.__twikooLoading = null; // cho phép thử lại lần sau
+          window.__twikooLoading = null;
           throw err;
         });
       }
@@ -185,18 +232,16 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
     /* ---------- Khởi tạo ---------- */
     const initTwikoo = async () => {
       const el = document.querySelector("#tcomment");
-      if (!el || el.dataset.twikooInit === "1") return; // tránh init trùng
+      if (!el || el.dataset.twikooInit === "1") return;
       el.dataset.twikooInit = "1";
 
       try {
         await ensureTwikoo();
-        console.log("[twikoo-vi] v2: bộ dịch tiếng Việt đã chạy");
         startTranslate();
         await twikoo.init({
           envId: TWIKOO_URL,
           el: "#tcomment",
           lang: LANG,
-          // path: window.location.pathname,
         });
       } catch (err) {
         el.dataset.twikooInit = "0";
@@ -204,7 +249,6 @@ const LANG = "vi"; // Giao diện được Việt hóa bằng bảng dịch bên
       }
     };
 
-    // Chỉ gắn listener một lần dù script bị chạy lại khi chuyển trang
     if (!window.__twikooViBound) {
       window.__twikooViBound = true;
       document.addEventListener("astro:page-load", () => initTwikoo());
