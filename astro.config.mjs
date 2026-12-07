@@ -16,7 +16,7 @@ import rehypeTableWrapper from './src/lib/rehype-table-wrapper.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://hdkp81.github.io/blog-hdkp81/',
+  https://hdkp81.github.io/blog-hdkp81/,
   integrations: [
     mdx({
       remarkPlugins: [remarkMath, remarkGfm],
